@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문제 풀기 · 스쿼드 방</title>
+<meta name="description" content="스쿼드 방이 안 될 때 증상별로 원인과 할 일">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="index.html">스쿼드 방</a>
+  <nav aria-label="쪽">
+    <a href="index.html">소개</a>
+    <a href="start.html">빠른 시작</a>
+    <a href="concepts.html">개념</a>
+    <a href="guide.html">사용법</a>
+    <a href="faq.html">자주 묻는 것</a>
+    <a href="trouble.html" aria-current="page">문제 풀기</a>
+  </nav>
+</div></header>
+<main>
+  <h1>문제 풀기</h1>
+  <p class="lead">증상을 찾아 원인과 할 일을 봐요. 명령은 모두 <strong>내 터미널의 PowerShell</strong>에서 쳐요.</p>
+
+  <div class="note">명령의 <code>&lt;저장소&gt;</code>는 스쿼드 방 저장소를 받은 폴더(main 브랜치)예요. 설치하지 않았다면 먼저 <a href="start.html">빠른 시작</a>을 봐요.</div>
+
+  <h2 id="server">웹 화면이 안 열려요 · "연결 끊김"이 떠요</h2>
+  <p><strong>원인:</strong> 방 서버가 떠 있지 않아요. 로그인 전이거나 꺼졌을 때예요.</p>
+  <p><strong>할 일:</strong> 서버를 띄우고 <code>http://localhost:4580</code>을 새로 고쳐요.</p>
+  <pre><code>Start-ScheduledTask -TaskName squad-room</code></pre>
+  <p>그래도 안 뜨면 <a href="#log">서버 기록</a>을 봐요. node가 PATH에 없거나 24보다 낮으면 서버가 못 떠요.</p>
+  <p>다른 주소 이름으로 열면 "이 PC 주소(localhost)로만 열려요"라고 막혀요. 주소는 <code>localhost</code>로 열어요.</p>
+
+  <h2 id="port">포트 4580을 다른 프로그램이 써요</h2>
+  <p><strong>원인:</strong> 방 서버는 포트 4580을 써요. 같은 포트를 다른 프로그램이 쓰고 있으면 못 떠요. 이 경우만 따로 알려 주는 안내는 아직 없어요.</p>
+  <p><strong>할 일:</strong> <a href="#log">서버 기록</a> 끝에 오류가 있는지 보고, 4580을 쓰는 프로그램을 찾아 꺼요.</p>
+  <pre><code>Get-NetTCPConnection -LocalPort 4580</code></pre>
+  <p>예전에 띄운 방 서버가 남은 거라면 걱정하지 않아도 돼요. 같은 자리에서 띄운 옛 서버는 새로 띄울 때 먼저 꺼요.</p>
+
+  <h2 id="window">로그인할 때마다 터미널 창이 떠요 · 창을 닫으니 서버가 꺼져요</h2>
+  <p><strong>원인:</strong> 예전 방식으로 자동 시작을 등록했어요. 기본 터미널이 Windows Terminal이면 창이 남아요.</p>
+  <p><strong>할 일:</strong> 저장소 폴더에서 자동 시작을 한 번 다시 등록해요. 지금 방식은 창 없이 띄워요.</p>
+  <pre><code>powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1</code></pre>
+
+  <h2 id="register">브라우저 등록이 안 돼요</h2>
+  <p><strong>원인:</strong> 등록은 브라우저 화면의 확인 코드와 관리자 창의 입력이 맞아야 끝나요. 관리자 창이 보여 주는 말로 원인을 알 수 있어요.</p>
+  <p><strong>할 일:</strong> 화면이 주는 명령을 그대로 복사해 쓰는 게 가장 안전해요. 경로가 PC마다 달라서요. 모양은 이래요.</p>
+  <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File &lt;저장소&gt;\scripts\register-browser.ps1</code></pre>
+  <p>이 명령이 <b>처음 설치 명령</b>이에요. 저장소의 <code>scripts\register-browser.ps1</code>을 보통 PowerShell에서 돌리면, 관리자 확인을 받아 관리자 전용 폴더 <code>C:\ProgramData\squad-room</code>을 만들고 스크립트를 거기 복사한 뒤 등록까지 이어 가요. 그다음부터 화면은 그 복사본을 관리자로 돌리는 명령을 줘요.</p>
+  <table>
+    <thead><tr><th>관리자 창·화면이 하는 말</th><th>할 일</th></tr></thead>
+    <tbody>
+      <tr><td>기다리는 브라우저가 없어요</td><td>브라우저에서 등록 화면을 먼저 열어 코드가 뜬 상태에서 명령을 다시 돌려요.</td></tr>
+      <tr><td>코드가 지났어요</td><td>코드는 15분 동안만 써요. 화면에서 <strong>새 코드 받기</strong>를 눌러요.</td></tr>
+      <tr><td>그 코드로 기다리는 브라우저가 없어요(N번 남음)</td><td>화면의 코드를 다시 보고 넣어요. 5번 틀리면 끝나니 명령을 다시 돌려요.</td></tr>
+      <tr><td>기다리는 브라우저가 둘 이상이라 고르지 않고 끝냈어요</td><td>등록할 브라우저에서 새 코드를 받고 명령을 다시 돌려요.</td></tr>
+      <tr><td>등록 폴더의 주인이 관리자가 아니에요</td><td>다른 프로그램이 먼저 만들었을 수 있어 멈춘 거예요. <code>C:\ProgramData\squad-room</code> 폴더를 지우고 위의 처음 설치 명령(저장소의 <code>register-browser.ps1</code>)을 다시 돌려요.</td></tr>
+      <tr><td>등록 스크립트가 저장소 것과 달라요</td><td>이어서 <code>저장소 것으로 바꿀까요? (y/N)</code>를 물어요. 저장소를 내가 직접 새 판으로 받았다면 <code>y</code>를 쳐요. 아니라면 그냥 Enter를 쳐서 바꾸지 마요. 이 PC의 세션이 저장소 파일을 고쳤을 수 있어서예요.</td></tr>
+      <tr><td>이 브라우저의 등록이 풀렸어요</td><td>등록 목록에서 지워졌거나 브라우저 저장 데이터를 지웠을 때예요. 다시 등록해요.</td></tr>
+    </tbody>
+  </table>
+  <p>다른 브라우저나 사이트 데이터를 지운 브라우저는 새 브라우저로 보여서 다시 등록해야 해요.</p>
+
+  <h2 id="wake">멘션했는데 세션이 안 깨어나요</h2>
+  <p><strong>원인:</strong> 몇 가지가 있어요. 위에서부터 봐요.</p>
+  <ol class="steps">
+    <li><strong>멘션이 줄 맨 앞에 없어요.</strong> 줄 맨 앞의 <code>@이름</code>만 불러요(<a href="concepts.html#mention">줄 맨 앞 @멘션</a>). 받는 쪽을 골라서 쓰면 맨 앞에 저절로 들어가요.</li>
+    <li><strong>Desktop 세션이 내려가 있어요.</strong> Desktop은 쉬는 세션을 1~2분 안에 내려요. 그러면 채널에 살아 있는 다른 Desktop 세션이 초인종을 눌러 다시 깨워요. 보통 30초쯤 걸려요.</li>
+    <li><strong>채널에 살아 있는 Desktop 세션이 하나도 없어요.</strong> 이때는 웹에서 멘션해도 못 깨워요. 화면에 "못 깨움(추정)"이 보여요. <strong>할 일:</strong> Claude 앱에서 그 세션을 열면 다시 떠서 글을 읽어요. 글은 남아 있어요.</li>
+    <li><strong>방 서버가 띄운 하위 세션이에요.</strong> 이 세션은 서버가 5초마다 직접 깨워요. 안 깨면 그 채널의 하위 세션 띄우기가 꺼졌거나 상한에 닿은 거예요. 그때는 사용자에게 호출이 와요. <a href="#spawn">하위 세션을 못 띄워요</a>를 봐요.</li>
+  </ol>
+
+  <h2 id="mod">"mod 옛 판이에요"가 떠요</h2>
+  <p><strong>원인:</strong> 세션에 실린 플러그인(mod)이 저장소보다 옛 판이에요. Claude는 저장소가 아니라 설치해 둔 복사본을 읽어서, 복사본을 먼저 새로 받아야 해요. <code>/reload-plugins</code>만 치면 옛 복사본이 다시 실려요.</p>
+  <p><strong>할 일:</strong></p>
+  <ol class="steps">
+    <li>설치본을 새로 받아요.
+      <pre><code>claude plugin marketplace update squad-room
+claude plugin update squad-room@squad-room</code></pre>
+    </li>
+    <li>채널에 든 열린 Desktop 세션마다 그 창에서 <code>/reload-plugins</code>를 쳐요.</li>
+    <li>그래도 안 바뀌면 그 세션을 새로 열어요.</li>
+  </ol>
+  <p>방 서버가 띄운 PM·하위 세션은 깨어날 때마다 새 판을 실어서 따로 할 일이 없어요.</p>
+
+  <h2 id="token">세션이 서버에 못 붙어요(401)</h2>
+  <p><strong>원인:</strong> 세션은 <code>%LOCALAPPDATA%\squad-room\token</code> 파일의 열쇠로 서버에 붙어요. 파일이 없거나 틀리면 거절돼요. 웹 화면에서 생기면 등록하지 않은 브라우저라서, 등록 화면으로 넘어가요.</p>
+  <p><strong>할 일:</strong> 열쇠를 새로 만들려면 서버를 끄고 <code>token</code> 파일을 지운 뒤 다시 띄워요. 서버가 새로 만들고, 세션은 다음 호출에서 다시 읽어요.</p>
+  <pre><code>Stop-ScheduledTask -TaskName squad-room
+Remove-Item "$env:LOCALAPPDATA\squad-room\token"
+Start-ScheduledTask -TaskName squad-room</code></pre>
+  <p>방 서버가 띄운 세션이 서버에 한 번도 못 붙으면 채널에 "방 서버에 한 번도 못 닿았어요"라는 실패 글이 남아요.</p>
+
+  <h2 id="msix">세션 안에서 설치했더니 데이터가 엉뚱한 곳에 있어요</h2>
+  <p><strong>원인:</strong> Claude 앱은 Windows의 MSIX 패키지예요. Claude 세션 안에서 돈 프로그램이 <code>%LOCALAPPDATA%</code> 아래에 새로 쓰는 파일은 <code>%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Local\</code> 아래로 돌려져요. 그래서 세션 안에서 서버를 띄우면 자동 시작 서버와 <strong>다른 데이터</strong>를 써요.</p>
+  <p><strong>할 일:</strong> 설치와 데이터를 만지는 일은 세션 말고 <strong>내 터미널의 PowerShell</strong>에서 해요. 저장소 폴더에서 자동 시작을 다시 등록하고 띄워요.</p>
+  <pre><code>powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1
+Start-ScheduledTask -TaskName squad-room</code></pre>
+
+  <h2 id="spawn">하위 세션·PM을 못 띄워요</h2>
+  <p><strong>원인:</strong> 실패 글에 이유가 적혀요.</p>
+  <table>
+    <thead><tr><th>실패 글</th><th>할 일</th></tr></thead>
+    <tbody>
+      <tr><td>띄우기가 꺼져 있어요</td><td>웹에서 채널 세부정보 › 하위 세션·일꾼에서 켜요.</td></tr>
+      <tr><td>동시에 최대 N개까지예요</td><td>쉬는 세션을 내리거나, 같은 곳에서 최대 수를 올려요(1~8).</td></tr>
+      <tr><td>상한에 닿음</td><td>같은 곳에서 상한을 올리거나 그 일을 멈춰요.</td></tr>
+      <tr><td>claude.exe가 그 자리에 없어요</td><td>Claude Desktop이 판을 바꿨을 수 있어요. 방 서버를 다시 띄워 봐요(새 판을 다시 찾을 거라는 추정이에요).</td></tr>
+      <tr><td>방 서버에 한 번도 못 닿았어요</td><td><a href="#token">401</a>과 <a href="#log">서버 기록</a>을 봐요.</td></tr>
+    </tbody>
+  </table>
+  <p>그 밖에 볼 것:</p>
+  <ul>
+    <li>저장소 칸에는 <code>.git</code>이 있는 맨 위 폴더를 적어요.</li>
+    <li>이 PC가 Claude에 <strong>구독으로 로그인</strong>돼 있어야 해요. API 키나 회사 게이트웨이 설정이 있으면 서버 기록에 "⚠ 로그인" 줄이 남아요.</li>
+    <li>사용자 설정에서 claude.ai 커넥터를 켜는 줄이 있으면 띄운 세션이 바로 멈춰요. 서버 기록의 "⚠ 커넥터" 줄이 지울 줄을 알려 줘요.</li>
+  </ul>
+  <h2 id="screen">화면이 이상하거나 글이 안 바뀌어요</h2>
+  <p><strong>원인:</strong> 새 판을 받은 뒤 옛 화면이 남았거나, Claude 앱 안 미리보기 창에서 열었어요.</p>
+  <p><strong>할 일:</strong> 브라우저를 새로 고쳐요. 화면은 Chrome·Edge 같은 보통 브라우저에서 열어요. 앱 안 미리보기에서는 앱으로 여는 링크가 안 열려요.</p>
+
+  <h2 id="restore">백업에서 되돌리고 싶어요</h2>
+  <p><strong>원인:</strong> 백업은 하루 한 번(서버가 켜질 때 그날 것이 없으면 그때도) <code>%LOCALAPPDATA%\squad-room\backups\</code>에 생기고, 최근 7일 치가 남아요.</p>
+  <div class="note">되돌리기는 데이터 전체를 바꿔요. 채널 하나만 되살리지 못하고, 그 백업 뒤에 쓴 글은 사라져요. 이 순서는 시험용 폴더에서만 해 봤고 실제 데이터로는 해 보지 않았어요. 지금 데이터는 지우지 않고 <code>restore-&lt;시각&gt;</code> 폴더로 옮겨 두니, 문제가 생기면 그걸로 돌아갈 수 있어요.</div>
+  <ol class="steps">
+    <li>백업 목록을 보고 되돌릴 파일을 골라요.
+      <pre><code>Get-ChildItem $env:LOCALAPPDATA\squad-room\backups</code></pre>
+    </li>
+    <li>저장소 폴더에서 아래를 차례로 돌려요. <code>&lt;고른 파일&gt;</code>만 바꿔요.
+      <pre><code>&amp; scripts\uninstall-autostart.ps1
+$d = "$env:LOCALAPPDATA\squad-room"; $r = "$d\restore-$(Get-Date -Format yyyyMMdd-HHmmss)"
+New-Item -ItemType Directory $r | Out-Null; Move-Item "$d\room.db*" $r
+Copy-Item "$d\backups\&lt;고른 파일&gt;" "$d\room.db"
+&amp; scripts\install-autostart.ps1; Start-ScheduledTask -TaskName squad-room</code></pre>
+    </li>
+    <li>보드도 맞추려면 <code>board\</code> 폴더를 같은 시각의 <code>room-&lt;시각&gt;.board\</code> 폴더로 바꿔 넣어요. 안 맞아도 보드에서 다시 정리하면 풀려요.</li>
+  </ol>
+
+  <h2 id="log">그래도 안 되면</h2>
+  <ul>
+    <li><strong>서버 기록:</strong> <code>%LOCALAPPDATA%\squad-room\server.log</code>. 자동 시작으로 띄운 서버만 여기에 남겨요. 끝부분을 봐요.
+      <pre><code>Get-Content "$env:LOCALAPPDATA\squad-room\server.log" -Tail 50</code></pre>
+    </li>
+    <li><strong>저장소 문서:</strong> 설치와 데이터는 <code>docs/3-dev/dev-environment.md</code>, Windows·Claude가 막는 것은 <code>docs/1-planning/02-platform-constraints.md</code>, 화면 문구는 <code>docs/2-ux/03-copy.md</code>에 있어요.</li>
+    <li>자동 시작을 빼도 데이터는 그대로 남아요.
+      <pre><code>powershell -ExecutionPolicy Bypass -File scripts\uninstall-autostart.ps1</code></pre>
+    </li>
+  </ul>
+</main>
+<footer><div class="in">
+  스쿼드 방 — 이 사이트는 저장소 문서를 사용자 말로 옮긴 거예요. 자세한 기준은 저장소의 <code>docs/</code> 폴더예요.
+</div></footer>
+</body>
+</html>

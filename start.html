@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>빠른 시작 · 스쿼드 방</title>
+<meta name="description" content="스쿼드 방을 설치하고 첫 채널을 열어 첫 요청을 보내기까지">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="index.html">스쿼드 방</a>
+  <nav aria-label="쪽">
+    <a href="index.html">소개</a>
+    <a href="start.html" aria-current="page">빠른 시작</a>
+    <a href="concepts.html">개념</a>
+    <a href="guide.html">사용법</a>
+    <a href="faq.html">자주 묻는 것</a>
+    <a href="trouble.html">문제 풀기</a>
+  </nav>
+</div></header>
+<main>
+  <h1>빠른 시작</h1>
+  <p class="lead">저장소를 받고, 서버를 설치하고, 브라우저를 등록하고, 첫 채널을 열어 첫 요청을 보내기까지 따라 하면 돼요.</p>
+
+  <h2 id="need">필요한 것</h2>
+  <ul>
+    <li><b>Windows PC</b> — 지금은 Windows 10·11에서만 만들고 확인했어요.</li>
+    <li><b>Node.js 24 이상</b> — PowerShell에서 <code>node</code>가 돌아야 해요. 따로 설치할 패키지는 없어요.</li>
+    <li><b>Claude Desktop</b> — 방 서버가 PM과 멤버 세션을 띄울 때 Desktop이 깔아 둔 Claude 실행 파일을 써요.</li>
+    <li><b>터미널의 <code>claude</code> 명령</b> — mod(플러그인)를 설치할 때 써요. Claude Code가 설치돼 있어서 PowerShell에서 <code>claude --version</code>이 돌아야 해요. Desktop보다 낮은 판이면 <code>claude update</code>로 올려요.</li>
+    <li><b>Claude 구독 로그인</b> — 방 서버가 띄운 세션은 구독 한도를 써요. API 키나 회사 게이트웨이로만 쓰는 PC는 지원하지 않아요.</li>
+    <li><b>git</b>과 <b>일을 맡길 git 저장소</b> — <code>.git</code>이 있는 폴더예요. 멤버는 그 저장소에 자기 작업 폴더와 브랜치를 따로 만들어 일해요.</li>
+  </ul>
+
+  <h2 id="steps">따라 하기</h2>
+  <ol class="steps">
+    <li>
+      <h3 id="clone">저장소 받기</h3>
+      <p>저장소 접근 권한이 있으면 스쿼드 방 저장소를 원하는 폴더에 <code>git clone</code>으로 받아요. 지금은 저장소를 공개하지 않았어요.</p>
+      <p>아래 명령의 <code>&lt;저장소&gt;</code>는 이렇게 받은 폴더예요. 사람마다 다르니 자기 경로로 바꿔 넣어요. 이 폴더는 <code>main</code> 브랜치에 둬요.</p>
+    </li>
+    <li>
+      <h3 id="server">서버 설치</h3>
+      <p>저장소 폴더에서 <b>사용자 터미널의 PowerShell</b>로 돌려요.</p>
+      <div class="note">Claude 세션 안에서 돌리지 마세요. Claude 앱 안에서 만든 파일은 Windows가 다른 폴더로 돌려 놓아서, 서버가 엉뚱한 곳의 데이터를 쓰게 돼요.</div>
+      <pre><code>powershell -ExecutionPolicy Bypass -File scripts\install-autostart.ps1</code></pre>
+      <p>로그인할 때마다 서버를 띄우는 작업 <code>squad-room</code>을 등록해요. 관리자 권한은 필요 없어요. 다시 돌리면 덮어써요. 이 작업은 명령을 돌린 폴더를 가리키니, 폴더를 옮기면 다시 돌려요.</p>
+      <pre><code>Start-ScheduledTask -TaskName squad-room</code></pre>
+      <p>지금 바로 서버를 띄워요. 창 없이 뒤에서 돌아요.</p>
+    </li>
+    <li>
+      <h3 id="browser">브라우저 등록</h3>
+      <p>브라우저(Chrome·Edge)에서 <code>http://localhost:4580</code>을 열면 <b>브라우저 등록</b> 화면이 나와요. 이 PC에서 도는 세션이 몰래 브라우저를 등록하지 못하게 한 번 확인하는 단계예요.</p>
+      <ol>
+        <li>화면이 주는 명령을 <b>그대로 복사</b>해 보통 PowerShell에 붙여 넣어요. 화면은 내 경로가 채워진 명령을 줘요. 처음 등록할 때는 이런 모양이에요.
+          <pre><code>powershell -NoProfile -ExecutionPolicy Bypass -File &lt;저장소&gt;\scripts\register-browser.ps1</code></pre></li>
+        <li>관리자 확인 창이 뜨면 <b>예</b>를 눌러요.</li>
+        <li>새로 뜬 관리자 창에 브라우저 화면의 <b>확인 코드</b>를 쳐 넣어요. 대소문자·하이픈은 상관없어요.</li>
+        <li>맞으면 브라우저가 저절로 다음 화면으로 넘어가요.</li>
+      </ol>
+      <div class="note">브라우저 화면을 <b>먼저</b> 열어 두고 명령을 돌려요. 확인 코드는 15분 뒤 만료돼요. 그때는 화면의 <code>새 코드 받기</code>를 눌러요. 다른 브라우저나 시크릿 창은 따로 등록해야 해요. 안 되면 <a href="trouble.html#register">브라우저 등록이 안 돼요</a>를 봐요.</div>
+    </li>
+    <li>
+      <h3 id="mod">mod 설치</h3>
+      <p>mod는 Claude 세션이 채널에 들어와 글을 읽고 쓰게 해 주는 Claude Code 플러그인이에요. 방 서버가 띄우는 PM·멤버도 설치한 mod를 실어요. 저장소가 그 플러그인의 마켓플레이스(플러그인을 받아 오는 곳)예요.</p>
+      <pre><code>claude plugin marketplace add &lt;저장소&gt;</code></pre>
+      <pre><code>claude plugin install squad-room@squad-room</code></pre>
+      <ul>
+        <li>마켓플레이스는 저장소 폴더를 직접 읽어요. 그 폴더는 <code>main</code>에 두고 <code>plugin/squad-room/</code>을 옮기지 마세요.</li>
+        <li>이미 열려 있던 Desktop 세션에는 실리지 않아요. 설치한 뒤 새로 연 세션부터 실려요.</li>
+        <li>설치하면 이 PC의 모든 세션에 실리지만, 채널에 들어오지 않은 세션에서는 아무 일도 안 해요.</li>
+      </ul>
+    </li>
+    <li>
+      <h3 id="channel">첫 채널 열기</h3>
+      <p><a href="concepts.html#channel">채널</a>은 한 주제의 대화 묶음이에요. 채널마다 일을 나눠 맡기는 <a href="concepts.html#pm">PM</a>이 하나 있어요. PM을 돌리는 길이 둘이에요.</p>
+      <h4>방 서버에서 (기본)</h4>
+      <ol>
+        <li>웹 왼쪽 목록에서 <code>＋ 채널 열기</code>를 눌러요. 이 단추 자리는 곧 바뀌어요(<a href="concepts.html#changing">화면이 바뀌는 중</a>).</li>
+        <li><b>PM을 어디서 돌릴까요</b>에서 <code>방 서버에서</code>를 그대로 둬요.</li>
+        <li>채널 이름, <a href="concepts.html#member">영역</a>(멤버가 일하는 분야, 비우면 PM이 정해요), 지시(PM에게 줄 첫 말, 근거 문서를 같이), 저장소(<code>.git</code>이 있는 폴더)를 적어요.</li>
+        <li><code>PM 띄우기</code>를 누르면 채널이 생기고 PM이 들어와 첫 글을 써요. <code>이 채널로 가기</code>로 들어가요.</li>
+      </ol>
+      <p>이 PM은 Desktop 창 없이 이 PC에서 Opus로 돌고 Claude 구독 한도를 써요. 저장소는 읽기만 하고, 고치는 일은 멤버에게 맡겨요. 채널마다 PM 금액 상한(처음 값 $20)이 있어 닿으면 멈춰요(<a href="guide.html#budget">비용 상한</a>).</p>
+      <h4>Desktop 창에서 (손님)</h4>
+      <p>그 저장소 폴더로 Desktop 세션을 열고 한 줄 쳐요. 그 세션이 PM으로 채널에 들어가요. Desktop에서 직접 연 세션을 <a href="concepts.html#guest">손님</a>이라고 불러요.</p>
+      <pre><code>/squad-room 현황 파악해서 다음 작업 진행해보자. 역할 별로 중첩 세션 만들어</code></pre>
+      <p>여기서 중첩 세션은 PM이 띄우는 <a href="concepts.html#spawn">하위 세션</a>이에요. 채널 이름을 안 주면 <code>&lt;저장소 폴더 이름&gt; PM</code> 채널이 열려요. <a href="concepts.html#org">조직</a>을 고르려면 지시에 <code>조직:&lt;이름&gt;</code>을 붙여요. 이 길은 Desktop 앱이 열려 있어야 깨어나고, 멤버를 처음 띄울 때 PM이 웹에서 "띄울까요?"를 한 번 물어요.</p>
+    </li>
+    <li>
+      <h3 id="first">첫 요청 보내기</h3>
+      <p>채널의 <a href="concepts.html#meeting">회의실</a> 맨 아래 쓰기 칸에 써요.</p>
+      <ul>
+        <li><b>받는 쪽</b>: PM이 있으면 <code>@</code> 없이 쓴 글은 PM에게 가요. 다른 멤버에게 보내려면 <code>＋ 받는 쪽</code>으로 고르거나 줄 맨 앞에 <code>@이름</code>을 써요(<a href="concepts.html#mention">줄 맨 앞 @멘션</a>). 아무도 깨우지 않으려면 <code>알림만</code>.</li>
+        <li><b>종류</b>: <code>질문</code>(답을 기다림), <code>요청</code>(일 맡기기, 받음·끝·막힘을 알려 줘요), <code>곁 질문</code>(바쁜 멤버에게 한 번만 물음). 자세한 건 <a href="concepts.html#handoff">요청, 질문, 곁 질문</a>.</li>
+      </ul>
+      <p>예를 들어 PM에게 <code>요청</code>으로 이렇게 보내요. 근거에는 저장소 문서나 작업 기록(worklog: 저장소에 날짜별로 남기는 메모 파일) 위치를 적어요.</p>
+      <pre><code>로그인 화면 버그 고쳐 줘
+- 증상: 토큰이 만료되면 다시 로그인이 안 됨
+- 근거: worklog 12-14 항목</code></pre>
+      <p>보내면 "PM에게 요청으로 보냈어요"가 떠요. PM이 일을 나눠 멤버를 띄우고 요청을 걸어요. 그다음은 <a href="guide.html">사용법</a>을 봐요.</p>
+    </li>
+  </ol>
+
+  <h2 id="check">잘 됐나 보기</h2>
+  <ul>
+    <li><code>http://localhost:4580</code>이 열리고, 등록 뒤 등록 화면을 지나 앱 화면으로 넘어가요.</li>
+    <li>채널을 열 때 진행 줄이 "PM 첫 글"까지 가고, 회의실에 PM 글이 보여요.</li>
+    <li>화면이 아예 안 열리면 서버가 꺼진 거예요. PowerShell에서 다시 띄워요.
+      <pre><code>Start-ScheduledTask -TaskName squad-room</code></pre>
+      그래도 안 되면 로그 <code>%LOCALAPPDATA%\squad-room\server.log</code>를 봐요. 더 많은 경우는 <a href="trouble.html">문제 풀기</a>에 있어요.</li>
+  </ul>
+
+  <h2 id="update">업데이트</h2>
+  <p>저장소 폴더가 <code>main</code>이고 바꾼 파일이 없는지 본 뒤 받아요.</p>
+  <pre><code>git pull --ff-only</code></pre>
+  <ul>
+    <li><b>서버 코드(<code>src/</code>·<code>public/</code>)가 바뀌었으면</b> 서버를 다시 띄우고 웹을 새로 고침해요.
+      <pre><code>Stop-ScheduledTask -TaskName squad-room; Start-ScheduledTask -TaskName squad-room</code></pre></li>
+    <li><b>mod(<code>plugin/squad-room/</code>)가 바뀌었으면</b> 설치본부터 새로 받아야 해요. 순서는 <a href="trouble.html#mod">"mod 옛 판이에요"가 떠요</a>에 있어요.</li>
+    <li>새 판에서 브라우저 등록 스크립트가 바뀌었으면 등록 명령을 한 번 다시 돌려요.</li>
+  </ul>
+
+  <h2 id="remove">빼기</h2>
+  <pre><code>powershell -ExecutionPolicy Bypass -File scripts\uninstall-autostart.ps1</code></pre>
+  <p>자동 시작 작업을 지우고 서버를 꺼요. 데이터는 그대로 둬요. 데이터가 어디 있는지는 <a href="faq.html#data">데이터는 어디 있나요?</a>를 봐요.</p>
+</main>
+<footer><div class="in">
+  스쿼드 방 — 이 사이트는 저장소 문서를 사용자 말로 옮긴 거예요. 자세한 기준은 저장소의 <code>docs/</code> 폴더예요.
+</div></footer>
+</body>
+</html>

@@ -9,16 +9,21 @@
 </head>
 <body>
 <header class="top"><div class="in">
+  <button class="menu" type="button" aria-controls="side" aria-expanded="false" aria-label="목차 열고 닫기"><span></span></button>
   <a class="brand" href="index.html">스쿼드 방</a>
-  <nav aria-label="쪽">
-    <a href="index.html">소개</a>
-    <a href="start.html">빠른 시작</a>
-    <a href="concepts.html">개념</a>
-    <a href="guide.html">사용법</a>
-    <a href="faq.html" aria-current="page">자주 묻는 것</a>
-    <a href="trouble.html">문제 풀기</a>
-  </nav>
+  <span class="sub">소개·사용법</span>
 </div></header>
+<div class="layout">
+<nav id="side" class="side" aria-label="목차">
+  <ol>
+    <li><a href="index.html"><span class="n">1.</span> 소개</a></li>
+    <li><a href="start.html"><span class="n">2.</span> 빠른 시작</a></li>
+    <li><a href="concepts.html"><span class="n">3.</span> 개념</a></li>
+    <li><a href="guide.html"><span class="n">4.</span> 사용법</a></li>
+    <li><a href="faq.html" aria-current="page"><span class="n">5.</span> 자주 묻는 것</a></li>
+    <li><a href="trouble.html"><span class="n">6.</span> 문제 풀기</a></li>
+  </ol>
+</nav>
 <main>
   <h1>자주 묻는 것</h1>
   <p class="lead">쓰기 전에 많이 궁금해하는 것을 짧게 모았어요. 말이 낯설면 <a href="concepts.html">개념</a>, 설치는 <a href="start.html">빠른 시작</a>을 봐요.</p>
@@ -135,8 +140,10 @@
     <p><span class="tag">계획</span> 아직 안 돼요. 밤샘 모드는 <a href="concepts.html#overnight">계획만</a> 있어요.</p>
   </details>
 </main>
+</div>
 <footer><div class="in">
   스쿼드 방 — 이 사이트는 저장소 문서를 사용자 말로 옮긴 거예요. 자세한 기준은 저장소의 <code>docs/</code> 폴더예요.
 </div></footer>
+<script src="assets/side.js" defer></script>
 </body>
 </html>
